@@ -1,20 +1,10 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import toast from 'react-hot-toast';
-import axios from 'axios';
+import React from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
-const DeletePage = ({ isOpen, onClose, product, onDelete }) => {
-  const handleDelete = async () => {
-    try {
-      await axios.delete(`/api/product/delete/${product._id}`);
-      onDelete(product._id); // Update frontend state
-      toast.success('Product deleted successfully');
-    } catch (error) {
-      toast.error('Failed to delete product');
-      console.error('Delete Error:', error);
-    } finally {
-      onClose();
-    }
+const DeletePage = ({ isOpen, onClose, product, onConfirm }) => {
+  const handleDelete = () => {
+    onConfirm(product); // parent handles toast
+    onClose(); // close modal
   };
 
   return (
@@ -36,7 +26,11 @@ const DeletePage = ({ isOpen, onClose, product, onDelete }) => {
               Are you sure?
             </h2>
             <p className="text-zinc-600 dark:text-zinc-400">
-              Do you really want to delete <span className="font-medium text-red-600 dark:text-red-400">{product?.name}</span>? This action cannot be undone.
+              Do you really want to delete{" "}
+              <span className="font-medium text-red-600 dark:text-red-400">
+                {product?.name}
+              </span>
+              ? This action cannot be undone.
             </p>
 
             <div className="flex justify-center gap-4 pt-4">

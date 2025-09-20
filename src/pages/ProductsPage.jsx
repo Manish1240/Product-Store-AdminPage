@@ -1,163 +1,173 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
-import toast, { Toaster } from 'react-hot-toast';
-import { FiEdit2, FiTrash2 } from 'react-icons/fi';
-import EditProductModal from './EditProductModal';
-import DeleteProductModal from './DeletePage';
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { IoMdAddCircleOutline } from "react-icons/io";
+import toast, { Toaster } from "react-hot-toast";
+import ProductCard from "../components/ProductCard";
+import DeletePage from "./DeletePage";
 
-function ProductsPage() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  // Modal State
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(null);
+// ---- Edit Modal ----
+function EditModal({ isOpen, onClose, product, onSave }) {
+  const [formData, setFormData] = useState(product || {});
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const res = await axios.get('/api/product/all');
-        setProducts(res.data.data);
-        toast.success('Products loaded!', { duration: 2000 });
-      } catch (error) {
-        console.error('Error fetching products:', error);
-        toast.error('Failed to fetch products');
-      } finally {
-        setLoading(false);
-      }
-    };
+    if (product) setFormData(product);
+  }, [product]);
 
-    fetchProducts();
-  }, []);
+  if (!isOpen) return null;
 
-  const handleEdit = (product) => {
-    setSelectedProduct(product);
-    setIsEditOpen(true);
-  };
+  const handleChange = (e) =>
+    setFormData({ ...formData, [e.target.name]: e.target.value });
 
-  const handleDelete = (product) => {
-    setSelectedProduct(product);
-    setIsDeleteOpen(true);
-  };
-
-  const handleUpdate = (updatedProduct) => {
-    setProducts((prev) =>
-      prev.map((p) => (p._id === updatedProduct._id ? updatedProduct : p))
-    );
-  };
-
-  const handleDeleteConfirmed = async (id) => {
-    setProducts((prev) => prev.filter((product) => product._id !== id));
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave({ ...product, ...formData });
+    onClose();
   };
 
   return (
-    <div className="min-h-screen px-4  py-10 bg-gradient-to-br from-white to-zinc-100 dark:from-slate-900 dark:to-slate-800 transition-colors duration-500 font-[Inter]">
-      <Toaster position="top-center" />
-
-      <h1 className="text-3xl mt-15 font-bold text-center text-zinc-800 dark:text-white mb-10">
-        Latest Products
-      </h1>
-
-      {loading ? (
-        <div className="flex justify-center items-center mt-20">
-          <motion.div
-            className="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"
-            animate={{ rotate: 360 }}
-            transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl w-full max-w-md shadow-lg">
+        <h2 className="text-xl font-bold mb-4 text-zinc-800 dark:text-white">
+          Edit Product
+        </h2>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <input
+            type="text"
+            name="name"
+            placeholder="Product Name"
+            value={formData.name || ""}
+            onChange={handleChange}
+            className="w-full px-3 py-2 rounded-lg border dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+            required
           />
+          <input
+            type="number"
+            name="price"
+            placeholder="Product Price"
+            value={formData.price || ""}
+            onChange={handleChange}
+            className="w-full px-3 py-2 rounded-lg border dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+            required
+          />
+          <input
+            type="url"
+            name="imageurl"
+            placeholder="Image URL"
+            value={formData.imageurl || ""}
+            onChange={handleChange}
+            className="w-full px-3 py-2 rounded-lg border dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+            required
+          />
+
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-lg bg-zinc-300 dark:bg-slate-600 text-zinc-800 dark:text-white"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-600 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white"
+            >
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ---- Products Page ----
+function ProductsPage() {
+  const [products, setProducts] = useState([]);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [editModal, setEditModal] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("Products");
+    if (saved) setProducts(JSON.parse(saved));
+  }, []);
+
+  // delete handler
+  const confirmDelete = (product) => {
+    const updated = products.filter((p) => p.id !== product.id);
+    setProducts(updated);
+    localStorage.setItem("Products", JSON.stringify(updated));
+    toast.success(`🗑️ ${product.name} deleted successfully`);
+  };
+
+  // edit handler
+  const saveEditedProduct = (updatedProduct) => {
+    const updated = products.map((p) =>
+      p.id === updatedProduct.id ? updatedProduct : p
+    );
+    setProducts(updated);
+    localStorage.setItem("Products", JSON.stringify(updated));
+    toast.success(`${updatedProduct.name} updated successfully`);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-white to-zinc-100 dark:from-slate-900 dark:to-slate-800 px-6 py-10 pt-24 font-[Inter] transition-colors duration-500">
+      {/* 🔔 Toast container */}
+     
+
+      <div className="max-w-6xl mx-auto">
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-2xl md:text-3xl font-bold text-zinc-800 dark:text-white">
+            All Products
+          </h1>
+          <Link
+            to="/create"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-semibold transition duration-300"
+          >
+            <IoMdAddCircleOutline className="text-xl" />
+            Add Product
+          </Link>
         </div>
-      ) : products.length === 0 ? (
-        <p className="text-center text-red-500 dark:text-red-400 font-semibold">
-          No products found.
-        </p>
-      ) : (
-        <AnimatePresence>
-          <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
-            {products.map((product, index) => (
-              <motion.div
-                key={product._id}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.3 } }}
-                transition={{ delay: index * 0.05 }}
-                whileHover={{ scale: 1.02 }}
-                className="rounded-2xl overflow-hidden shadow-xl bg-white dark:bg-slate-900 border border-zinc-200 dark:border-slate-700 hover:shadow-2xl transition-all duration-300 relative"
-              >
-                <div className="overflow-hidden h-52">
-                  <motion.img
-                    src={product.imageurl}
-                    alt={product.name}
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = '/fallback.jpg';
-                    }}
-                    whileHover={{ scale: 1.1 }}
-                    transition={{ duration: 0.4 }}
-                    className="w-full h-full object-cover transition-transform duration-500"
-                  />
-                </div>
 
-                <div className="bg-zinc-100 dark:bg-slate-800 p-5 flex flex-col justify-between gap-3">
-                  <h2 className="text-xl font-semibold text-zinc-800 dark:text-white">
-                    {product.name}
-                  </h2>
-                  <p className="text-indigo-600 dark:text-emerald-400 font-bold text-lg">
-                    ${product.price}
-                  </p>
-
-                  <div className="flex justify-end items-center gap-3 pt-2">
-                    <motion.button
-                      whileTap={{ scale: 0.9 }}
-                      whileHover={{ scale: 1.05 }}
-                      onClick={() => handleEdit(product)}
-                      className="p-2 rounded-full bg-indigo-100 dark:bg-slate-700 hover:bg-indigo-200 dark:hover:bg-slate-600 text-indigo-600 dark:text-emerald-400 transition"
-                      title="Edit Product"
-                    >
-                      <FiEdit2 className="text-lg" />
-                    </motion.button>
-
-                    <motion.button
-                      whileTap={{ scale: 0.9 }}
-                      whileHover={{ scale: 1.05 }}
-                      onClick={() => handleDelete(product)}
-                      className="p-2 rounded-full bg-red-100 dark:bg-slate-700 hover:bg-red-200 dark:hover:bg-slate-600 text-red-600 dark:text-red-400 transition"
-                      title="Delete Product"
-                    >
-                      <FiTrash2 className="text-lg" />
-                    </motion.button>
-                  </div>
-                </div>
-              </motion.div>
+        {products.length === 0 ? (
+          <p className="text-zinc-600 dark:text-slate-300 text-lg">
+            No products found. Start by adding one!
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {products.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onEdit={() => {
+                  setSelectedProduct(product);
+                  setEditModal(true);
+                }}
+                onDelete={() => {
+                  setSelectedProduct(product);
+                  setDeleteModal(true);
+                }}
+              />
             ))}
           </div>
-        </AnimatePresence>
-      )}
-
-      {/* ✅ EDIT MODAL */}
-      <AnimatePresence>
-        {isEditOpen && (
-          <EditProductModal
-            isOpen={isEditOpen}
-            onClose={() => setIsEditOpen(false)}
-            product={selectedProduct}
-            onUpdate={handleUpdate}
-          />
         )}
-      </AnimatePresence>
+      </div>
 
-      {/* ✅ DELETE MODAL */}
-      <AnimatePresence>
-        {isDeleteOpen && (
-          <DeleteProductModal
-            isOpen={isDeleteOpen}
-            onClose={() => setIsDeleteOpen(false)}
-            product={selectedProduct}
-            onDelete={handleDeleteConfirmed}
-          />
-        )}
-      </AnimatePresence>
+      {/* Delete Modal */}
+      <DeletePage
+        isOpen={deleteModal}
+        onClose={() => setDeleteModal(false)}
+        product={selectedProduct}
+        onConfirm={confirmDelete}
+      />
+
+      {/* Edit Modal */}
+      <EditModal
+        isOpen={editModal}
+        onClose={() => setEditModal(false)}
+        product={selectedProduct}
+        onSave={saveEditedProduct}
+      />
     </div>
   );
 }

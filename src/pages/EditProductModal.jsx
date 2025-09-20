@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { IoMdClose } from 'react-icons/io';
-import axios from 'axios';
-import toast from 'react-hot-toast';
+import React, { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { IoMdClose } from "react-icons/io";
+import toast from "react-hot-toast";
 
 const backdropVariants = {
   visible: { opacity: 1 },
@@ -16,20 +15,18 @@ const modalVariants = {
 
 function EditProductModal({ isOpen, onClose, product, onUpdate }) {
   const [formData, setFormData] = useState({
-    name: '',
-    price: '',
-    imageurl: '',
+    name: "",
+    price: "",
+    imageurl: "",
   });
-  const [loading, setLoading] = useState(false);
 
-  // Sync product data when modal opens or product changes
-   useEffect(() => {
- 
-    if (product && typeof product === 'object') {
+  // Sync product data
+  useEffect(() => {
+    if (product && typeof product === "object") {
       setFormData({
-        name: product.name || '',
-        price: product.price || '',
-        imageurl: product.imageurl || '',
+        name: product.name || "",
+        price: product.price || "",
+        imageurl: product.imageurl || "",
       });
     }
   }, [product]);
@@ -39,20 +36,17 @@ function EditProductModal({ isOpen, onClose, product, onUpdate }) {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    setLoading(true);
-    try {
-      const res = await axios.put(`/api/product/update/${product._id}`, formData);
-      toast.success('Product updated successfully');
-      onUpdate(res.data.data);
-      onClose();
-    } catch (error) {
-      console.error(error);
-      toast.error('Failed to update product');
-    } finally {
-      setLoading(false);
-    }
+
+    // Update parent state
+    onUpdate({ ...product, ...formData });
+
+    // ✅ Show toast (will now work if <Toaster/> is in App.jsx)
+    // toast.success(`${formData.name || "Product"} updated successfully!`);
+
+    // Close modal
+    onClose();
   };
 
   return (
@@ -71,11 +65,12 @@ function EditProductModal({ isOpen, onClose, product, onUpdate }) {
             initial="hidden"
             animate="visible"
             exit="hidden"
-            transition={{ duration: 0.3, ease: 'easeInOut' }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
           >
+            {/* Header */}
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-bold text-zinc-800 dark:text-white">
-                Edit Product
+                ✏️ Edit Product
               </h3>
               <button
                 onClick={onClose}
@@ -84,6 +79,31 @@ function EditProductModal({ isOpen, onClose, product, onUpdate }) {
                 <IoMdClose className="text-2xl" />
               </button>
             </div>
+
+            {/* Preview Section */}
+            <div className="mb-4 flex items-center gap-4">
+              {formData.imageurl ? (
+                <img
+                  src={formData.imageurl}
+                  alt="preview"
+                  className="w-16 h-16 rounded-lg object-cover border border-zinc-300 dark:border-slate-600"
+                />
+              ) : (
+                <div className="w-16 h-16 flex items-center justify-center rounded-lg bg-zinc-200 dark:bg-slate-700 text-zinc-500 text-sm">
+                  No Image
+                </div>
+              )}
+              <div>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                  Preview of product being edited
+                </p>
+                <p className="font-medium text-zinc-800 dark:text-white">
+                  {formData.name || "Unnamed Product"}
+                </p>
+              </div>
+            </div>
+
+            {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-zinc-700 dark:text-slate-300">
@@ -123,10 +143,9 @@ function EditProductModal({ isOpen, onClose, product, onUpdate }) {
               </div>
               <button
                 type="submit"
-                disabled={loading}
                 className="w-full py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-semibold transition"
               >
-                {loading ? 'Updating...' : 'Save Changes'}
+                Save Changes
               </button>
             </form>
           </motion.div>

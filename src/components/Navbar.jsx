@@ -7,23 +7,32 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
 function Navbar() {
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    // Load theme from localStorage (default false)
+    const saved = localStorage.getItem("darkMode");
+    return saved ? JSON.parse(saved) : false;
+  });
+
   const [circleVisible, setCircleVisible] = useState(false);
   const [coords, setCoords] = useState({ x: 0, y: 0 });
   const themeTimeout = useRef(null);
 
+  // Cleanup timer
   useEffect(() => {
     return () => {
       if (themeTimeout.current) clearTimeout(themeTimeout.current);
     };
   }, []);
 
+  // Apply theme when darkMode changes
   useEffect(() => {
     if (darkMode) {
-      document.documentElement.classList.add('dark');
+      document.documentElement.classList.add("dark");
     } else {
-      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.remove("dark");
     }
+    // Save preference
+    localStorage.setItem("darkMode", JSON.stringify(darkMode));
   }, [darkMode]);
 
   const handleThemeToggle = (e) => {
@@ -46,15 +55,16 @@ function Navbar() {
         <motion.h1
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ type: 'spring', stiffness: 100 }}
+          transition={{ type: "spring", stiffness: 100 }}
           className="text-lg md:text-2xl font-semibold text-slate-800 dark:text-white flex items-center gap-2"
         >
-          Product Store <FaShoppingCart className="text-indigo-500 dark:text-emerald-400" />
+          Product Store{" "}
+          <FaShoppingCart className="text-indigo-500 dark:text-emerald-400" />
         </motion.h1>
 
         <div className="flex items-center gap-4 text-slate-700 dark:text-slate-200">
           {/* Products Link */}
-          <Link to="/products">
+          <Link to="/">
             <motion.button
               whileTap={{ scale: 0.9 }}
               whileHover={{ scale: 1.05 }}
@@ -99,9 +109,9 @@ function Navbar() {
             initial={{ clipPath: `circle(0px at ${coords.x}px ${coords.y}px)` }}
             animate={{ clipPath: `circle(150% at ${coords.x}px ${coords.y}px)` }}
             exit={{ clipPath: `circle(0px at ${coords.x}px ${coords.y}px)` }}
-            transition={{ duration: 0.6, ease: 'easeInOut' }}
+            transition={{ duration: 0.6, ease: "easeInOut" }}
             style={{
-              backgroundColor: darkMode ? '#f4f4f5' : '#0f172a'
+              backgroundColor: darkMode ? "#f4f4f5" : "#0f172a",
             }}
           />
         )}
