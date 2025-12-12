@@ -94,38 +94,38 @@ function ProductsPage() {
 {
 name:'Canon R7 camera',
 price:765,
-imageurl:'https://copilot.microsoft.com/th/id/BCO.89b6898e-bf9a-46c6-bdc6-5ef7374f6260.png',
+imageurl:'/images/canonR7.png',
 id:Math.floor(Math.random()*100000000+804811),
 }
 ,
 {
-name:'Vivo acepods',
+name:'Vivo airpods',
 price:440,
-imageurl:'https://copilot.microsoft.com/th/id/BCO.a0dcd869-8113-4d83-ac1a-f7e617e42d50.png',
+imageurl:'/images/vivoAirpods.png',
 id:Math.floor(Math.random()*100000000+804811),
 },
 {
   name:'Smart watch Motofit-4',
-  imageurl:'https://copilot.microsoft.com/th/id/BCO.9444a7fe-a9be-45b9-bf0e-8209e71994d9.png',
+  imageurl:'/images/smartWatch.png',
   price:'790',
   id:Math.floor(Math.random()*100000000+804811),
 },
 {
   name:'Apple iPad Air 5th Gen',
-  imageurl:'https://copilot.microsoft.com/th/id/BCO.3d129ed2-20b9-4335-bb18-66d9772f8825.png',
+  imageurl:'/images/appleIpad.png',
   price:999,
   id:Math.floor(Math.random()*100000000+804811)
 },
 {
 name:'Sony headphones',
-  imageurl:'https://copilot.microsoft.com/th/id/BCO.9d3bd2d8-ca68-4288-ba8e-43603ca4ad39.png',
+  imageurl:'/images/sonyHeadphones.png',
   price:650,
   id:Math.floor(Math.random()*100000000+804811)
 },
 {
-name:'S23 utlra',
+name:'Samsung S23 utlra',
 price:1300,
-imageurl:'https://copilot.microsoft.com/th/id/BCO.83fad712-35a8-44bc-9a36-a20b09657f12.png',
+imageurl:'/images/samsungUltra.png',
 id:Math.floor(Math.random()*100000000+804811),
 },
 ]
